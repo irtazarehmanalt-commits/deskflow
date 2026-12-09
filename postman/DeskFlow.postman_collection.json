@@ -1,0 +1,625 @@
+{
+  "info": {
+    "name": "DeskFlow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Register company",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/tenants",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyName\": \"Initech\",\n  \"name\": \"Ini Admin\",\n  \"email\": \"admin@initech.com\",\n  \"password\": \"Password123!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Login Acme admin",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@acme.com\",\n  \"password\": \"Password123!\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.accessToken) pm.collectionVariables.set('token', b.accessToken);",
+              "if (b.refreshToken) pm.collectionVariables.set('refresh', b.refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login Acme customer",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"customer1@acme.com\",\n  \"password\": \"Password123!\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.accessToken) pm.collectionVariables.set('customerToken', b.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login Globex admin",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@globex.com\",\n  \"password\": \"Password123!\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.accessToken) pm.collectionVariables.set('globexToken', b.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refresh token",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/auth/refresh",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refresh}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.accessToken) pm.collectionVariables.set('token', b.accessToken);",
+              "if (b.refreshToken) pm.collectionVariables.set('refresh', b.refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refresh}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "My tenant",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/tenants/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rename tenant",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/v1/tenants/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Acme\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List users",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const u = pm.response.json().data?.find(x => x.role === 'agent');",
+              "if (u) pm.collectionVariables.set('agentId', u.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create user",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"New Agent\",\n  \"email\": \"agent3@acme.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"agent\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.id) pm.collectionVariables.set('userId', b.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get user",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/users/{{userId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Update user",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/v1/users/{{userId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Renamed Agent\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete user",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/v1/users/{{userId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RBAC 403 (customer lists users)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Validation error",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/tickets",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"a\",\n  \"priority\": \"urgent\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create ticket",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/tickets",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Printer broken\",\n  \"description\": \"It does not print\",\n  \"priority\": \"high\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b._id) pm.collectionVariables.set('ticketId', b._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List tickets (X-Cache)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/tickets?page=1&limit=10",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Filter tickets",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/tickets?status=open&priority=high&assignee={{agentId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Get ticket",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/tickets/{{ticketId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Update ticket / assign",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/v1/tickets/{{ticketId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assignee\": \"{{agentId}}\",\n  \"priority\": \"medium\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Change status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/v1/tickets/{{ticketId}}/status",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Invalid transition 409",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/v1/tickets/{{ticketId}}/status",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"closed\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Add comment",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/tickets/{{ticketId}}/comments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"We are checking it\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b._id) pm.collectionVariables.set('commentId', b._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List comments",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/tickets/{{ticketId}}/comments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Globex reads Acme ticket 404",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/tickets/{{ticketId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{globexToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Delete comment",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/v1/comments/{{commentId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stats",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/stats",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Audit log",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/audit?page=1&limit=10",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Delete ticket",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/v1/tickets/{{ticketId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Health live",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health/live",
+        "header": []
+      }
+    },
+    {
+      "name": "Health ready",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health/ready",
+        "header": []
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "refresh",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "globexToken",
+      "value": ""
+    },
+    {
+      "key": "agentId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "ticketId",
+      "value": ""
+    },
+    {
+      "key": "commentId",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Architecture" id="0">
+    <mxGraphModel dx="1414" dy="743" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="client" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Client (Postman / test page)" vertex="1">
+          <mxGeometry height="60" width="170" x="40" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Express REST API /api/v1" vertex="1">
+          <mxGeometry height="60" width="170" x="360" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="io" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Socket.IO server" vertex="1">
+          <mxGeometry height="60" width="170" x="360" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="mongo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="MongoDB" vertex="1">
+          <mxGeometry height="60" width="170" x="720" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Redis 7" vertex="1">
+          <mxGeometry height="60" width="170" x="720" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Kafka (ticket.events, ticket.events.dlq)" vertex="1">
+          <mxGeometry height="60" width="170" x="720" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="notify" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="notification-service" vertex="1">
+          <mxGeometry height="60" width="170" x="1050" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="audit-service" vertex="1">
+          <mxGeometry height="60" width="170" x="1050" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="client" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="api" value="HTTP/REST (JSON)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="client" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="io" value="WebSocket (Socket.IO)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="api" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="io" value="in-process emit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="api" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="mongo" value="MongoDB wire protocol">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="io" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="mongo" value="MongoDB wire protocol">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="api" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="redis" value="RESP (TCP)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="api" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="kafka" value="Kafka protocol (produce)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="kafka" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="notify" value="Kafka protocol (consume)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="kafka" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="audit" value="Kafka protocol (consume)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="notify" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="kafka" value="Kafka protocol (DLQ)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="notify" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="mongo" value="MongoDB wire protocol">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="audit" style="endArrow=classic;html=1;fontSize=10;labelBackgroundColor=#ffffff;" target="mongo" value="MongoDB wire protocol">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
