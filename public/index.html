@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DeskFlow socket test</title>
+<style>
+  body { font-family: sans-serif; max-width: 900px; margin: 20px auto; padding: 0 10px; }
+  input, select, button { padding: 6px; margin: 3px 0; }
+  pre { background: #111; color: #7CFC90; padding: 10px; height: 380px; overflow: auto; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h2>DeskFlow socket test</h2>
+<div>
+  <input id="email" value="customer1@acme.com">
+  <input id="password" type="password" value="Password123!">
+  <button onclick="login()">Login &amp; connect</button>
+  <b id="state">disconnected</b>
+</div>
+<p>Online agents: <span id="agents">-</span></p>
+<div>
+  <input id="title" placeholder="New ticket title">
+  <button onclick="createTicket()">Create ticket</button>
+</div>
+<div>
+  <select id="tickets"></select>
+  <button onclick="openTicket()">Open</button>
+  <select id="status"><option>in_progress</option><option>resolved</option><option>closed</option></select>
+  <button onclick="changeStatus()">Change status</button>
+</div>
+<div>
+  <input id="comment" placeholder="Comment" oninput="typing()">
+  <button onclick="addComment()">Add comment</button>
+  <i id="typing"></i>
+</div>
+<pre id="log"></pre>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let tokens, socket, openId, typingTimer;
+const log = (title, data) => {
+  $('log').textContent += `[${new Date().toLocaleTimeString()}] ${title} ${data ? JSON.stringify(data) : ''}\n`;
+  $('log').scrollTop = $('log').scrollHeight;
+};
+
+async function post(path, body, method = 'POST') {
+  const res = await fetch('/api/v1' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokens?.accessToken}` },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (res.status === 401 && tokens && path !== '/auth/refresh' && await refreshTokens()) return post(path, body, method);
+  if (!res.ok) log('ERROR ' + res.status, data.error);
+  return res.ok ? data : null;
+}
+
+async function refreshTokens() {
+  const res = await fetch('/api/v1/auth/refresh', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken: tokens.refreshToken }),
+  });
+  if (res.ok) tokens = await res.json();
+  return res.ok;
+}
+
+const addOption = (t) => {
+  if (![...$('tickets').options].some((o) => o.value === t._id)) $('tickets').add(new Option(`#${t.number} ${t.title}`, t._id), 0);
+};
+
+async function login() {
+  socket?.disconnect();
+  tokens = null;
+  openId = null;
+  tokens = await post('/auth/login', { email: $('email').value, password: $('password').value });
+  if (!tokens) return;
+  document.title = tokens.user.email;
+  // auth is a function, so every reconnect sends the latest token
+  socket = io({ auth: (cb) => cb({ token: tokens.accessToken }) });
+
+  // runs on first connect AND after every network drop / server restart
+  socket.on('connect', () => {
+    $('state').textContent = 'connected as ' + tokens.user.email;
+    log('connected');
+    socket.emit('sync', {}, (snap) => {
+      $('tickets').innerHTML = '';
+      [...snap.tickets].reverse().forEach(addOption);
+      $('agents').textContent = snap.onlineAgents.map((a) => a.name).join(', ') || '-';
+      log('snapshot received', { tickets: snap.tickets.length });
+      if (openId) rejoin(openId);
+    });
+  });
+  socket.on('disconnect', (reason) => { $('state').textContent = 'disconnected'; log('disconnected', reason); });
+  socket.on('connect_error', async (e) => {
+    log('connect_error', e.message);
+    if (e.message === 'unauthorized' && await refreshTokens()) socket.connect();
+  });
+  socket.on('ticket:created', (t) => { addOption(t); log('ticket:created', { number: t.number, title: t.title }); });
+  socket.on('ticket:updated', (t) => log('ticket:updated', { number: t.number, status: t.status }));
+  socket.on('comment:added', (c) => log('comment:added', { ticketId: c.ticketId, body: c.body }));
+  socket.on('presence:update', (list) => { $('agents').textContent = list.map((a) => a.name).join(', ') || '-'; });
+  socket.on('ticket:typing', (d) => { $('typing').textContent = d.typing && d.ticketId === openId ? `${d.role} is typing...` : ''; });
+}
+
+function rejoin(ticketId) {
+  socket.emit('ticket:open', { ticketId }, (res) =>
+    log('ticket:open', res.ok ? { number: res.ticket.number, status: res.ticket.status, comments: res.comments.length } : res));
+}
+function openTicket() {
+  if (openId) socket.emit('ticket:close', { ticketId: openId });
+  openId = $('tickets').value;
+  rejoin(openId);
+}
+const createTicket = () => post('/tickets', { title: $('title').value, description: 'Created from test page' });
+const changeStatus = () => post(`/tickets/${$('tickets').value}/status`, { status: $('status').value }, 'PATCH');
+async function addComment() {
+  if (await post(`/tickets/${$('tickets').value}/comments`, { body: $('comment').value })) $('comment').value = '';
+}
+function typing() {
+  if (!openId) return;
+  socket.emit('ticket:typing', { ticketId: openId, typing: true });
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => socket.emit('ticket:typing', { ticketId: openId, typing: false }), 1000);
+}
+</script>
+</body>
+</html>
